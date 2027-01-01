@@ -1,5 +1,5 @@
-tg-beacon
-tg-broker
+gg-beacon
+gg-broker
 tests/test_proto
 psk.hex
 *.o

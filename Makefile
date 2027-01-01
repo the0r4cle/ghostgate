@@ -2,15 +2,15 @@ CC      ?= gcc
 CFLAGS  ?= -O2 -Wall -Wextra -Wno-unused-parameter -std=gnu11
 LDFLAGS ?=
 
-BIN  := tg-beacon tg-broker
+BIN  := gg-beacon gg-broker
 HDRS := common.h crypto.h proto.h
 
 all: $(BIN)
 
-tg-beacon: tg-beacon.c $(HDRS)
+gg-beacon: gg-beacon.c $(HDRS)
 	$(CC) $(CFLAGS) -o $@ $< $(LDFLAGS)
 
-tg-broker: tg-broker.c $(HDRS)
+gg-broker: gg-broker.c $(HDRS)
 	$(CC) $(CFLAGS) -o $@ $< $(LDFLAGS)
 
 tests/test_proto: tests/test_proto.c $(HDRS)
@@ -27,7 +27,7 @@ clean:
 
 # Allow non-root use of raw sockets (Linux only).
 setcap: $(BIN)
-	sudo setcap cap_net_raw+ep ./tg-beacon
-	sudo setcap cap_net_raw+ep ./tg-broker
+	sudo setcap cap_net_raw+ep ./gg-beacon
+	sudo setcap cap_net_raw+ep ./gg-broker
 
 .PHONY: all test test-loopback clean setcap

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# taq-stack.sh — orchestrate traceghost-bootstrap discovery, spoof-tunnel core,
+# taq-stack.sh — orchestrate ghostgate discovery, spoof-tunnel core,
 # and the TAQ-BOSTAN WireGuard interface, in that order.
 #
 # Run once on each server with the matching role:
@@ -61,7 +61,7 @@ usage() {
 Usage: taq-stack.sh <iran|nl> [options]
 
 Order per node:
-  1. bootstrap discovery (tg-beacon on Iran, tg-broker on NL)
+  1. bootstrap discovery (gg-beacon on Iran, gg-broker on NL)
   2. exchange spoof-IP lists with the peer
   3. start spoof-tunnel core with the discovered list
   4. write and bring up TAQBOSTANwg WireGuard
@@ -301,11 +301,11 @@ run_bootstrap() {
 
     if [ "$ROLE" = "iran" ]; then
         [ "${#HELLO_RANGES_ARR[@]}" -gt 0 ] || die "Iran role needs at least one --hello-range (or HELLO_RANGES)"
-        [ -x "$ROOT/tg-beacon" ] || die "missing executable $ROOT/tg-beacon (run make)"
+        [ -x "$ROOT/gg-beacon" ] || die "missing executable $ROOT/gg-beacon (run make)"
         outfile="$STATE_DIR/nl_spoof_ips.txt"
         direction="nl-to-iran"
         pattern="verified PROBE via"
-        local -a cmd=("$ROOT/tg-beacon"
+        local -a cmd=("$ROOT/gg-beacon"
             --broker "$NL_IP" --real-ip "$IRAN_IP" --key-file "$KEY_FILE"
             --proto "$BOOTSTRAP_PROTO" --timeout "$BOOTSTRAP_TIMEOUT" --verbose)
         local r
@@ -316,11 +316,11 @@ run_bootstrap() {
         "${cmd[@]}" > "$pairs" 2> "$log" || rc=$?
     else
         [ "${#PROBE_RANGES_ARR[@]}" -gt 0 ] || die "NL role needs at least one --probe-range (or PROBE_RANGES)"
-        [ -x "$ROOT/tg-broker" ] || die "missing executable $ROOT/tg-broker (run make)"
+        [ -x "$ROOT/gg-broker" ] || die "missing executable $ROOT/gg-broker (run make)"
         outfile="$STATE_DIR/iran_spoof_ips.txt"
         direction="iran-to-nl"
         pattern="verified HELLO via"
-        local -a cmd=("$ROOT/tg-broker"
+        local -a cmd=("$ROOT/gg-broker"
             --key-file "$KEY_FILE" --proto "$BOOTSTRAP_PROTO"
             --timeout "$((BOOTSTRAP_TIMEOUT + 2))" --verbose)
         local r
@@ -485,7 +485,7 @@ write_wg_config() {
     (
         umask 077
         cat > "$tmp" <<EOF
-# Managed by traceghost-bootstrap/scripts/taq-stack.sh
+# Managed by ghostgate/scripts/taq-stack.sh
 # WireGuard setup follows TAQ-BOSTAN wireguard.sh (TAQBOSTANwg).
 # MTU 1280 per spoof-tunnel README.
 [Interface]

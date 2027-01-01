@@ -51,7 +51,7 @@ echo "[*] unit tests"
 make test
 
 echo "[*] happy path: multiple HELLO sources and multiple PROBE CIDR candidates"
-timeout 12 ./tg-broker --iface lo --key-file "$TMP/psk.hex" \
+timeout 12 ./gg-broker --iface lo --key-file "$TMP/psk.hex" \
     --range 140.82.112.0/30 \
     --hello-port 44444 --probe-port 44445 --rate 0 --probe-count 1 \
     --min-interval-ms 100 --timeout 2 --verbose \
@@ -59,7 +59,7 @@ timeout 12 ./tg-broker --iface lo --key-file "$TMP/psk.hex" \
 BPID=$!
 sleep 0.3
 
-timeout 6 ./tg-beacon --iface lo --key-file "$TMP/psk.hex" \
+timeout 6 ./gg-beacon --iface lo --key-file "$TMP/psk.hex" \
     --broker 10.99.0.1 --real-ip "$REAL_IP" \
     --range "$HELLO1" --range "$HELLO2" \
     --hello-port 44444 --probe-port 44445 --sport 443 \
@@ -89,7 +89,7 @@ echo "[PASS] beacon printed $PROBE1 and $PROBE2; broker printed $HELLO1 and $HEL
 echo "[PASS] all three protocols (udp, tcp, icmp) verified in both directions"
 
 echo "[*] single-protocol selection: tcp only"
-timeout 8 ./tg-broker --iface lo --key-file "$TMP/psk.hex" \
+timeout 8 ./gg-broker --iface lo --key-file "$TMP/psk.hex" \
     --range 140.82.112.0/30 --proto tcp \
     --hello-port 44452 --probe-port 44453 --rate 0 --probe-count 1 \
     --min-interval-ms 100 --timeout 1.5 --verbose \
@@ -97,7 +97,7 @@ timeout 8 ./tg-broker --iface lo --key-file "$TMP/psk.hex" \
 BPID=$!
 sleep 0.3
 
-timeout 6 ./tg-beacon --iface lo --key-file "$TMP/psk.hex" \
+timeout 6 ./gg-beacon --iface lo --key-file "$TMP/psk.hex" \
     --broker 10.99.0.1 --real-ip "$REAL_IP" --range "$HELLO1" --proto tcp \
     --hello-port 44452 --probe-port 44453 --sport 443 \
     --rate 0 --interval 0.5 --timeout 1.0 --verbose \
@@ -120,7 +120,7 @@ grep -q "verified PROBE via tcp" "$TMP/tcp_beacon.err"
 echo "[PASS] --proto tcp sent and accepted only TCP SYN packets"
 
 echo "[*] wrong-key rejection"
-timeout 4 ./tg-broker --iface lo --key-file "$TMP/psk.hex" \
+timeout 4 ./gg-broker --iface lo --key-file "$TMP/psk.hex" \
     --range 140.82.112.0/30 \
     --hello-port 44446 --probe-port 44447 --rate 0 --probe-count 1 \
     --min-interval-ms 100 --timeout 1.5 --verbose \
@@ -129,7 +129,7 @@ BPID2=$!
 sleep 0.3
 
 set +e
-timeout 5 ./tg-beacon --iface lo --key-file "$TMP/wrong.hex" \
+timeout 5 ./gg-beacon --iface lo --key-file "$TMP/wrong.hex" \
     --broker 10.99.0.1 --real-ip "$REAL_IP" --range "$HELLO1" \
     --hello-port 44446 --probe-port 44447 --sport 443 \
     --rate 0 --interval 0.5 --timeout 1.0 --verbose \

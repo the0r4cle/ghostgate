@@ -1,4 +1,4 @@
-// tg-beacon.c — Iran-side bootstrap initiator / range scanner.
+// gg-beacon.c — Iran-side bootstrap initiator / range scanner.
 //
 // CLI-only (no config file). It sends authenticated HELLO packets from every
 // candidate source IP in the repeatable --range <ip|cidr> list, and accepts
@@ -13,7 +13,7 @@
 // exits 0 if at least one pair arrived. Use --once to exit on the first pair.
 //
 // Build:  make
-// Run:    sudo ./tg-beacon --broker 198.51.100.10 --real-ip 203.0.113.20
+// Run:    sudo ./gg-beacon --broker 198.51.100.10 --real-ip 203.0.113.20
 //             --range 185.143.232.0/24 --key-file psk.hex
 
 #include <getopt.h>
@@ -52,7 +52,7 @@ typedef struct {
 
 static void print_usage(FILE *f) {
     fprintf(f,
-        "Usage: tg-beacon [options]\n"
+        "Usage: gg-beacon [options]\n"
         "\n"
         "Iran-side bootstrap node. Sends HMAC-authenticated HELLO packets from\n"
         "candidate source IPs (--range IP/CIDR) to the broker and prints every\n"
@@ -226,7 +226,7 @@ int main(int argc, char **argv) {
     if (cfg.verbose) {
         char rs[INET_ADDRSTRLEN], ps[64];
         proto_mask_str(cfg.protos, ps, sizeof(ps));
-        fprintf(stderr, "[*] tg-beacon starting\n");
+        fprintf(stderr, "[*] gg-beacon starting\n");
         fprintf(stderr, "[*] real %s  broker %s:%d  HELLO sources %zu  PROBE listen udp/%d\n",
                 fmt_ip(real_ip, rs, sizeof(rs)), cfg.broker_ip, cfg.hello_port,
                 cfg.ranges.n, cfg.probe_port);

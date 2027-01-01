@@ -1,4 +1,4 @@
-// tg-broker.c — outside (e.g. Netherlands VPS) bootstrap listener / range scanner.
+// gg-broker.c — outside (e.g. Netherlands VPS) bootstrap listener / range scanner.
 //
 // CLI-only (no config file). It captures HELLO packets and accepts any HELLO
 // whose content verifies (HMAC, type, timestamp, wire source == authenticated
@@ -12,7 +12,7 @@
 // PROBE by content, and prints whichever inbound source spoofs actually arrive.
 //
 // Build:  make
-// Run:    sudo ./tg-broker --range 140.82.112.0/24 --key-file psk.hex
+// Run:    sudo ./gg-broker --range 140.82.112.0/24 --key-file psk.hex
 
 #include <getopt.h>
 #include <signal.h>
@@ -49,7 +49,7 @@ typedef struct {
 
 static void print_usage(FILE *f) {
     fprintf(f,
-        "Usage: tg-broker [options]\n"
+        "Usage: gg-broker [options]\n"
         "\n"
         "Outside listener. Captures HMAC-authenticated HELLO packets, learns the\n"
         "real IP, prints REAL_IP HELLO_SPOOF_IP, then sends PROBE packets from\n"
@@ -219,7 +219,7 @@ int main(int argc, char **argv) {
     if (cfg.verbose) {
         char ps[64];
         proto_mask_str(cfg.protos, ps, sizeof(ps));
-        fprintf(stderr, "[*] tg-broker listening for HELLO on udp/tcp/%d + icmp-id 0x%x (iface=%s)\n",
+        fprintf(stderr, "[*] gg-broker listening for HELLO on udp/tcp/%d + icmp-id 0x%x (iface=%s)\n",
                 cfg.hello_port, cfg.icmp_id, cfg.iface[0] ? cfg.iface : "any");
         fprintf(stderr, "[*] protocols %s\n", ps);
         fprintf(stderr, "[*] PROBE source candidates: %zu  -> udp/tcp/%d  icmp-id 0x%x  rate %.0f pps  count %d\n",

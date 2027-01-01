@@ -1,4 +1,4 @@
-# traceghost-bootstrap
+# ghostgate
 
 A two-node proof-of-concept for **first-contact bootstrap during a network
 shutdown**, using range scanning and content-based authentication. There are
@@ -60,8 +60,8 @@ normal Echo Replies to the spoofed source — that traffic is outside this tool.
 
 | Binary | Where | Role |
 |---|---|---|
-| `tg-beacon` | Iran-side VPS | Sweeps HELLO source candidates from `--range`; accepts and prints every valid PROBE pair from any source, over any enabled protocol. |
-| `tg-broker` | Outside VPS (e.g. Netherlands) | Accepts valid HELLO by content, prints `R A_i`, then sweeps PROBE source candidates from `--range` toward `R`, over every enabled protocol. |
+| `gg-beacon` | Iran-side VPS | Sweeps HELLO source candidates from `--range`; accepts and prints every valid PROBE pair from any source, over any enabled protocol. |
+| `gg-broker` | Outside VPS (e.g. Netherlands) | Accepts valid HELLO by content, prints `R A_i`, then sweeps PROBE source candidates from `--range` toward `R`, over every enabled protocol. |
 
 ## Wire protocol
 
@@ -137,7 +137,7 @@ All settings are command-line flags. There are no `.conf` files.
 On the outside broker (Netherlands VPS):
 
 ```bash
-sudo ./tg-broker \
+sudo ./gg-broker \
     --range 140.82.112.0/20 \
     --range 140.82.113.0/24 \
     --proto all \
@@ -145,7 +145,7 @@ sudo ./tg-broker \
 ```
 
 ```bash
-sudo ./tg-beacon \
+sudo ./gg-beacon \
     --broker 198.51.100.10 \
     --real-ip 203.0.113.20 \
     --range <ARVAN_CDN_CIDR> \
@@ -180,7 +180,7 @@ Example output:
 
 ## Common options
 
-### `tg-beacon`
+### `gg-beacon`
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -205,7 +205,7 @@ Beacon exits 0 if at least one verified PROBE arrived before timeout, else 1.
 By default it prints every new pair and keeps collecting until timeout or
 Ctrl+C. `--once` restores first-hit exit.
 
-### `tg-broker`
+### `gg-broker`
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -242,7 +242,7 @@ example `443` on both sides). Both nodes must use matching ports and
 
 `scripts/taq-stack.sh` chains all three layers in order on each server:
 
-1. `tg-broker` / `tg-beacon` range discovery
+1. `gg-broker` / `gg-beacon` range discovery
 2. `spoof-tunnel` core (`local` on Iran, `remote` on NL)
 3. `TAQBOSTANwg` WireGuard (same layout as the TAQ-BOSTAN `wireguard.sh`
    script, with MTU 1280 and the Iran client endpoint set to
