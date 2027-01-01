@@ -44,7 +44,10 @@ WG_DIR="${WG_DIR:-/etc/wireguard}"
 WG_IF="${WG_IF:-TAQBOSTANwg}"
 WG_PORT="${WG_PORT:-51822}"
 WG_MTU="${WG_MTU:-1280}"
+WG_IRAN_ADDR="${WG_IRAN_ADDR:-2619:db8:85a3:1b2::1/64}"
+WG_NL_ADDR="${WG_NL_ADDR:-2619:db8:85a3:1b2::2/64}"
 WG_PEER_PUBLIC_KEY="${WG_PEER_PUBLIC_KEY:-}"
+WG_ENABLE_SYSTEMD="${WG_ENABLE_SYSTEMD:-1}"
 WG_CONF="$WG_DIR/${WG_IF}.conf"
 
 WAIT_PEER_SECONDS="${WAIT_PEER_SECONDS:-300}"
@@ -88,6 +91,9 @@ Common options:
                             and exits for you to exchange keys.
   --wg-dir <dir>            WireGuard directory (default: /etc/wireguard)
   --wg-port <p>             WireGuard ListenPort (default: 51822)
+  --wg-iran-addr <cidr>     Iran WireGuard address (env WG_IRAN_ADDR)
+  --wg-nl-addr <cidr>       NL WireGuard address (env WG_NL_ADDR)
+  --wg-if <name>            WireGuard interface name (env WG_IF, default TAQBOSTANwg)
   --core-listen <ip:port>   spoof-tunnel local listen (default: 127.0.0.1:5000)
   --remote-port <p>         spoof-tunnel remote listen port (default: 8090)
   --client-recv-port <p>    spoof-tunnel client receive port (default: 5001)
@@ -145,6 +151,9 @@ while [ $# -gt 0 ]; do
         --wg-peer-public-key) WG_PEER_PUBLIC_KEY="$2"; shift 2 ;;
         --wg-dir) WG_DIR="$2"; WG_CONF="$WG_DIR/${WG_IF}.conf"; shift 2 ;;
         --wg-port) WG_PORT="$2"; shift 2 ;;
+        --wg-iran-addr) WG_IRAN_ADDR="$2"; shift 2 ;;
+        --wg-nl-addr) WG_NL_ADDR="$2"; shift 2 ;;
+        --wg-if) WG_IF="$2"; WG_CONF="$WG_DIR/${WG_IF}.conf"; shift 2 ;;
         --core-listen) CORE_LISTEN="$2"; shift 2 ;;
         --remote-port) REMOTE_PORT="$2"; shift 2 ;;
         --client-recv-port) CLIENT_RECV_PORT="$2"; shift 2 ;;
@@ -466,13 +475,15 @@ start_core() {
 
 write_wg_config() {
     local addr allowed endpoint
+    local iran_plain="${WG_IRAN_ADDR%/*}"
+    local nl_plain="${WG_NL_ADDR%/*}"
     if [ "$ROLE" = "iran" ]; then
-        addr="2619:db8:85a3:1b2::1/64"
-        allowed="2619:db8:85a3:1b2::2/128"
+        addr="$WG_IRAN_ADDR"
+        allowed="${nl_plain}/128"
         endpoint="127.0.0.1:${CORE_LISTEN##*:}"
     else
-        addr="2619:db8:85a3:1b2::2/64"
-        allowed="2619:db8:85a3:1b2::1/128"
+        addr="$WG_NL_ADDR"
+        allowed="${iran_plain}/128"
         endpoint="${IRAN_IP}:${WG_PORT}"
     fi
 
@@ -508,13 +519,15 @@ EOF
 
 start_wireguard() {
     if [ "$DRY_RUN" = "1" ]; then
-        echo "[dry-run] wg-quick down $WG_IF; wg-quick up $WG_IF; systemctl enable wg-quick@$WG_IF"
+        echo "[dry-run] wg-quick down $WG_CONF; wg-quick up $WG_CONF"
         return 0
     fi
-    wg-quick down "$WG_IF" >/dev/null 2>&1 || true
-    echo "[*] bringing up WireGuard $WG_IF ..."
-    wg-quick up "$WG_IF"
-    systemctl enable "wg-quick@$WG_IF" >/dev/null 2>&1 || true
+    wg-quick down "$WG_CONF" >/dev/null 2>&1 || true
+    echo "[*] bringing up WireGuard $WG_IF from $WG_CONF ..."
+    wg-quick up "$WG_CONF"
+    if [ "$WG_ENABLE_SYSTEMD" = "1" ] && [ "$WG_DIR" = "/etc/wireguard" ]; then
+        systemctl enable "wg-quick@$WG_IF" >/dev/null 2>&1 || true
+    fi
     echo "[*] WireGuard $WG_IF is up"
 }
 
