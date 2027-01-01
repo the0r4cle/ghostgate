@@ -317,6 +317,11 @@ Defaults used by the script:
 - WireGuard MTU `1280`, addresses `2619:db8:85a3:1b2::1/64` (Iran) and
   `2619:db8:85a3:1b2::2/64` (NL)
 
+Override the WireGuard name/path/port/addresses with `--wg-if`, `--wg-dir`,
+`--wg-port`, `--wg-iran-addr`, and `--wg-nl-addr` (or the `WG_IF`, `WG_DIR`,
+`WG_PORT`, `WG_IRAN_ADDR`, `WG_NL_ADDR` env variables). This lets you run a
+test stack alongside an existing WireGuard interface without touching it.
+
 After both sides print `stack started`, test from Iran:
 
 ```bash

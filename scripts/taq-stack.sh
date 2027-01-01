@@ -522,6 +522,7 @@ start_wireguard() {
         echo "[dry-run] wg-quick down $WG_CONF; wg-quick up $WG_CONF"
         return 0
     fi
+    modprobe wireguard 2>/dev/null || true
     wg-quick down "$WG_CONF" >/dev/null 2>&1 || true
     echo "[*] bringing up WireGuard $WG_IF from $WG_CONF ..."
     wg-quick up "$WG_CONF"
@@ -558,5 +559,5 @@ start_wireguard
 echo
 echo "[*] stack started on $ROLE: bootstrap -> spoof-tunnel core -> WireGuard ($WG_IF)"
 if [ "$ROLE" = "iran" ]; then
-    echo "    test from Iran: ping -6 -c 3 2619:db8:85a3:1b2::2"
+    echo "    test from Iran: ping -6 -c 3 ${WG_NL_ADDR%/*}"
 fi
